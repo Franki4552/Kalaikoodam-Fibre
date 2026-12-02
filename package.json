@@ -1,0 +1,26 @@
+{
+  "name": "kalaikoodam-fibre",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kalaikoodam Fibre - Ecommerce, Inventory Management & Sales Management System (LAN & Cloud Ready)",
+  "scripts": {
+    "setup": "npm --prefix backend install && npm --prefix frontend install && node scripts/generate-brand-assets.js",
+    "dev": "concurrently -n API,WEB -c teal,yellow \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "node backend/server.js",
+    "test": "npm --prefix backend test",
+    "sync:logo": "node scripts/generate-brand-assets.js",
+    "apk:init": "npx cap add android",
+    "apk:sync": "npm run build && npx cap sync android",
+    "apk:open": "npx cap open android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "concurrently": "^9.1.2"
+  }
+}
