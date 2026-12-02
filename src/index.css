@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --kf-primary: #0A5D5D;
+  --kf-secondary: #FFB703;
+  --kf-accent: #FB8500;
+  --kf-bg: #F8F9FA;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Smooth mobile scrollbars & safe area padding for Capacitor Android */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
