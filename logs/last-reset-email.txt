@@ -1,0 +1,14 @@
+=== LOCAL RESET EMAIL DISPATCH (2026-12-01T13:52:42.574Z) ===
+To: francis641402@gmail.com
+Subject: Kalaikoodam Fibre — Admin Password Reset OTP & Link
+
+Hello Kalaikoodam,
+
+A password reset was requested for the Kalaikoodam Fibre Admin account.
+
+Verification OTP: 911414
+Password Reset Link: http://192.168.1.15:3000/reset-password?token=315ced5f111b20d2ebfe16d32bd5140cb2195fcbe19a27242cada76c9032d7d8&email=francis641402%40gmail.com
+
+This OTP and link expire in 15 minutes.
+If you did not request this reset, please ignore this email.
+==================================================================
