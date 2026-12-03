@@ -1,7 +1,7 @@
 async function runMigrations(db) {
   await db.exec(`
     CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       username TEXT NOT NULL,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL CHECK(role IN ('ADMIN', 'USER', 'EMPLOYEE', 'DELIVERY_STAFF')),
@@ -15,7 +15,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS sessions (
-      id TEXT PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL,
       role TEXT NOT NULL,
       remember_me INTEGER NOT NULL DEFAULT 0,
@@ -29,7 +29,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS password_resets (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL,
       email TEXT NOT NULL,
       otp_hash TEXT NOT NULL,
@@ -42,7 +42,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS categories (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL UNIQUE,
       slug TEXT NOT NULL UNIQUE,
       description TEXT,
@@ -52,7 +52,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS products (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       selling_price REAL NOT NULL,
       stock_quantity INTEGER NOT NULL DEFAULT 0,
@@ -79,7 +79,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS stock_movements (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       product_id INTEGER NOT NULL,
       change_type TEXT NOT NULL,
       quantity_delta INTEGER NOT NULL,
@@ -95,7 +95,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS cart_items (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL,
       product_id INTEGER NOT NULL,
       quantity INTEGER NOT NULL CHECK(quantity > 0),
@@ -107,7 +107,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS orders (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       order_number TEXT NOT NULL UNIQUE,
       invoice_number TEXT NOT NULL UNIQUE,
       transaction_number TEXT NOT NULL UNIQUE,
@@ -131,7 +131,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS order_items (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       order_id INTEGER NOT NULL,
       product_id INTEGER,
       product_name TEXT NOT NULL,
@@ -149,7 +149,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS audit_logs (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER,
       username TEXT,
       role TEXT,
@@ -166,7 +166,7 @@ async function runMigrations(db) {
     -- FUTURE CLOUD & ENTERPRISE EXTENSION TABLES (Ready without rewrite)
     -- =================================================================
     CREATE TABLE IF NOT EXISTS employees (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER,
       employee_code TEXT UNIQUE,
       department TEXT,
@@ -178,7 +178,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS delivery_staff (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER,
       vehicle_number TEXT,
       assigned_zone TEXT,
@@ -189,7 +189,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS suppliers (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       contact_person TEXT,
       phone TEXT,
@@ -202,7 +202,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS vendors (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       category TEXT,
       phone TEXT,
@@ -213,7 +213,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS customers (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER,
       name TEXT,
       phone TEXT,
@@ -227,7 +227,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS purchase_orders (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       po_number TEXT NOT NULL UNIQUE,
       supplier_id INTEGER,
       vendor_id INTEGER,
@@ -243,7 +243,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS purchase_order_items (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       purchase_order_id INTEGER NOT NULL,
       product_id INTEGER,
       product_name TEXT NOT NULL,
@@ -255,7 +255,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS coupons (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       code TEXT NOT NULL UNIQUE,
       discount_type TEXT NOT NULL CHECK(discount_type IN ('PERCENT', 'FIXED')),
       discount_value REAL NOT NULL,
@@ -270,7 +270,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS loyalty_ledger (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       customer_id INTEGER NOT NULL,
       order_id INTEGER,
       points_delta INTEGER NOT NULL,
@@ -281,7 +281,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS crm_interactions (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       customer_id INTEGER,
       channel TEXT NOT NULL,
       subject TEXT,
@@ -294,7 +294,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS notifications (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER,
       channel TEXT NOT NULL CHECK(channel IN ('IN_APP', 'EMAIL', 'SMS', 'WHATSAPP')),
       recipient TEXT,
@@ -308,7 +308,7 @@ async function runMigrations(db) {
     );
 
     CREATE TABLE IF NOT EXISTS payment_gateway_transactions (
-      id INTEGER PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
       order_id INTEGER,
       provider TEXT NOT NULL,
       gateway_order_id TEXT,
