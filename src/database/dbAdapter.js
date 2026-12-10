@@ -1,5 +1,15 @@
+const pg = require('pg');
 const config = require('../config/env');
 const { SqliteAdapter } = require('./sqliteConnection');
+
+if (!process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL is required (PostgreSQL only)');
+}
+
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+});
 
 function convertPlaceholdersToPg(sql) {
   let index = 0;
@@ -12,29 +22,31 @@ function convertPlaceholdersToPg(sql) {
 class PostgresAdapter {
   constructor(connectionString) {
     this.client = 'postgres';
-    this.connectionString = connectionString;
+    this.connectionString = connectionString || process.env.DATABASE_URL;
     this.pool = null;
   }
 
   async _getPool() {
     if (this.pool) return this.pool;
-    // Dynamically loaded only when DB_CLIENT=postgres in CLOUD mode
-    const { Pool } = require('pg');
-    this.pool = new Pool({
+    if (!this.connectionString || this.connectionString === process.env.DATABASE_URL) {
+      this.pool = pool;
+      return this.pool;
+    }
+    this.pool = new pg.Pool({
       connectionString: this.connectionString,
-      ssl: process.env.PG_SSL === 'false' ? false : { rejectUnauthorized: false },
+      ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
     });
     return this.pool;
   }
 
   async exec(sql) {
-    const pool = await this._getPool();
-    await pool.query(sql);
+    const activePool = await this._getPool();
+    await activePool.query(sql);
   }
 
   async query(sql, params = []) {
-    const pool = await this._getPool();
-    const res = await pool.query(convertPlaceholdersToPg(sql), params);
+    const activePool = await this._getPool();
+    const res = await activePool.query(convertPlaceholdersToPg(sql), params);
     return res.rows;
   }
 
@@ -44,8 +56,8 @@ class PostgresAdapter {
   }
 
   async run(sql, params = []) {
-    const pool = await this._getPool();
-    const res = await pool.query(convertPlaceholdersToPg(sql), params);
+    const activePool = await this._getPool();
+    const res = await activePool.query(convertPlaceholdersToPg(sql), params);
     return { changes: res.rowCount || 0, lastInsertRowid: null };
   }
 
@@ -58,8 +70,8 @@ class PostgresAdapter {
   }
 
   async transaction(fn) {
-    const pool = await this._getPool();
-    const client = await pool.connect();
+    const activePool = await this._getPool();
+    const client = await activePool.connect();
     const txWrapper = {
       client: 'postgres',
       exec: (sql) => client.query(sql),
@@ -203,6 +215,7 @@ function setDb(customAdapter) {
 }
 
 module.exports = {
+  pool,
   createDatabaseAdapter,
   getDb,
   setDb,
