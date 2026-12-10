@@ -135,6 +135,12 @@ async function seedDatabase(db) {
         size: '16 inch',
         description: 'Lightweight, crack-resistant hand-laid FRP designer planter suitable for indoor & outdoor landscaping.',
       },
+      {
+        name: 'Francis',
+        selling_price: 5,
+        stock_quantity: 4,
+        category_id: null,
+      },
     ];
 
     for (const item of starterProducts) {
@@ -148,7 +154,7 @@ async function seedDatabase(db) {
           item.name,
           item.selling_price,
           item.stock_quantity,
-          item.category_id,
+          item.category_id ?? null,
           item.brand || null,
           item.sku || null,
           item.cost_price ?? null,
@@ -172,6 +178,24 @@ async function seedDatabase(db) {
         );
       }
     }
+  }
+
+  const francisProduct = await db.get(`SELECT id FROM products WHERE LOWER(name) = LOWER(?)`, ['Francis']);
+  if (!francisProduct) {
+    const productId = await db.insert(
+      `INSERT INTO products (
+        name, selling_price, stock_quantity, low_stock_threshold, is_active, created_at, updated_at
+      ) VALUES (?, ?, ?, 5, 1, ?, ?)`,
+      ['Francis', 5, 4, now, now]
+    );
+
+    await db.insert(
+      `INSERT INTO stock_movements (
+        product_id, change_type, quantity_delta, previous_quantity, new_quantity,
+        reason, reference_type, reference_id, created_at
+      ) VALUES (?, ?, ?, 0, ?, ?, 'SYSTEM', 'SEED', ?)`,
+      [productId, STOCK_CHANGE_TYPES.INITIAL, 4, 4, 'Initial catalog stock', now]
+    );
   }
 }
 
