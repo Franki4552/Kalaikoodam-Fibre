@@ -57,8 +57,8 @@ async function seedDatabase(db) {
     const existing = await db.get(`SELECT id FROM categories WHERE name = ?`, [cat.name]);
     if (!existing) {
       await db.insert(
-        `INSERT INTO categories (name, slug, description, is_active, created_at, updated_at)
-         VALUES (?, ?, ?, 1, ?, ?)`,
+        `INSERT INTO categories (id, name, slug, description, is_active, created_at, updated_at)
+         VALUES (default, ?, ?, ?, 1, ?, ?)`,
         [cat.name, slugify(cat.name), cat.description, now, now]
       );
     }
