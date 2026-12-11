@@ -33,8 +33,8 @@ async function seedDatabase(db) {
     );
   }
 
-  const leninUser = await db.get(`SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND role = ?`,[ROLES.USER]);
-  if (!leninUser) {
+  const leninUser = await db.get(`SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND role = ?`, ['Lenin' ROLES.USER]);
+  if (!leninUser || userCountRow.count === 1) {
     const leninHash = await hashPassword('Lenin@123');
     await db.insert(
       `INSERT INTO users (username, password_hash, role, email, full_name, is_active, created_at, updated_at)
